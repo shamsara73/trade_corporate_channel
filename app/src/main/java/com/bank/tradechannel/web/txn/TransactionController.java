@@ -9,11 +9,14 @@ import com.bank.tradechannel.domain.finance.RepaymentRefusedException;
 import com.bank.tradechannel.domain.finance.RepaymentRequest;
 import com.bank.tradechannel.domain.txn.StaleUpdateException;
 import com.bank.tradechannel.web.CustomerProperties;
+import com.bank.tradechannel.web.Statuses;
 import jakarta.validation.Valid;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.security.Principal;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.Currency;
 import java.util.UUID;
 import org.springframework.http.ContentDisposition;
@@ -51,7 +54,7 @@ class TransactionController {
 
   @GetMapping
   String list(Model model) {
-    model.addAttribute("transactions", service.list(customer.toCustomer()));
+    model.addAttribute("rows", Statuses.rows(service.summaries(customer.toCustomer())));
     return "transactions/list";
   }
 
@@ -60,6 +63,12 @@ class TransactionController {
     TxnView view = view(id);
     model.addAttribute("view", view);
     model.addAttribute("autoRefresh", view.waiting());
+    model.addAttribute("statusKey", view.waiting() ? "txn.status.WITH_BANK" : "txn.status." + view.txn().status().name());
+    model.addAttribute("statusTone", view.waiting() ? "bank" : Statuses.tone(view.txn().status()));
+    model.addAttribute("repaidPercent", repaidPercent(view));
+    model.addAttribute(
+        "cards",
+        view.events().stream().map(EventCard::of).sorted(Comparator.comparingInt((EventCard c) -> c.view().event().seq()).reversed()).toList());
     return "transactions/detail";
   }
 
@@ -137,6 +146,16 @@ class TransactionController {
     model.addAttribute("actions", RepaymentAction.values());
     model.addAttribute("payers", RepaymentPayer.values());
     return "transactions/repay";
+  }
+
+  /** How much of the finance is repaid, 0 to 100, for the progress bar. */
+  static int repaidPercent(TxnView view) {
+    BigDecimal financed = view.txn().financeAmount();
+    if (financed.signum() <= 0 || view.txn().outstanding().isEmpty()) {
+      return 0;
+    }
+    BigDecimal repaid = financed.subtract(view.txn().outstanding().get()).max(BigDecimal.ZERO);
+    return repaid.multiply(BigDecimal.valueOf(100)).divide(financed, 0, RoundingMode.DOWN).min(BigDecimal.valueOf(100)).intValue();
   }
 
   private TxnView view(UUID id) {

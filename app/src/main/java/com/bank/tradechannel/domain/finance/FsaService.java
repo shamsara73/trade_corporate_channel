@@ -120,6 +120,23 @@ public final class FsaService {
     return txns.list(customer.mnemonic());
   }
 
+  /**
+   * The customer's transactions as lists and the dashboard show them: whether an event is with the
+   * bank, and the latest event.
+   */
+  public List<TxnSummary> summaries(Customer customer) {
+    return txns.list(customer.mnemonic()).stream()
+        .map(
+            txn -> {
+              List<TradeEvent> events = txns.events(txn.id());
+              return new TxnSummary(
+                  txn,
+                  events.stream().anyMatch(e -> e.status().inFlight()),
+                  events.stream().max(Comparator.comparingInt(TradeEvent::seq)));
+            })
+        .toList();
+  }
+
   /** Everything the transaction page shows, if the transaction belongs to the customer. */
   public Optional<TxnView> view(Customer customer, UUID txnId) {
     return txns.find(customer.mnemonic(), txnId)
@@ -187,6 +204,9 @@ public final class FsaService {
       return events.stream().anyMatch(e -> e.event().status().inFlight());
     }
   }
+
+  /** A transaction in a list: is something with the bank, and what happened last. */
+  public record TxnSummary(TradeTxn txn, boolean withBank, Optional<TradeEvent> latest) {}
 
   /** One event with what the customer asked for and its latest delivery. */
   public record EventView(

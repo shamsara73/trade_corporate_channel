@@ -1,101 +1,152 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
-<head th:replace="~{fragments/layout :: head(#{txn.detail.title})}"></head>
+<head th:replace="~{fragments/layout :: head(${view.txn().eBankMasterRef()})}"></head>
 <body>
-<header th:replace="~{fragments/layout :: header}"></header>
-<main th:with="t=${view.txn()}">
-  <h1>
-    <span th:text="#{txn.detail.title}">Transaction</span>
-    <span th:text="${t.eBankMasterRef()}">FSA0001</span>
-  </h1>
-  <div class="notice" role="status" th:if="${notice != null}" th:text="#{${notice}}">A repayment cannot start yet.</div>
-  <p class="hint" th:if="${view.waiting()}" th:text="#{txn.waiting}">The bank is processing an event. This page refreshes itself.</p>
+<div class="app" th:with="t=${view.txn()}">
+  <nav th:replace="~{fragments/layout :: menu('finance')}"></nav>
+  <div class="app-main">
+    <header class="topbar">
+      <nav class="crumbs" th:aria-label="#{nav.crumbs}">
+        <a th:href="@{/dashboard}" th:text="#{dashboard.title}">Dashboard</a><span aria-hidden="true">/</span>
+        <a th:href="@{/finance}" th:text="#{product.finance.title}">Trade finance</a><span aria-hidden="true">/</span>
+        <b class="mono" th:text="${t.eBankMasterRef()}">TF2610230930001A</b>
+      </nav>
+      <div th:replace="~{fragments/layout :: account}"></div>
+    </header>
 
-  <section class="readonly">
-    <h2 th:text="#{txn.section.summary}">Summary</h2>
-    <dl>
-      <dt th:text="#{txn.status}">Status</dt>
-      <dd><span th:class="'status status-' + ${t.status().name()}" th:text="#{'txn.status.' + ${t.status().name()}}">Live</span></dd>
-      <dt th:text="#{txn.product}">Product</dt><dd th:text="#{'txn.product.' + ${t.productCode()}}">Standalone finance</dd>
-      <dt th:text="#{finance.theirReference}">Your reference</dt><dd th:text="${t.theirReference()}">REF</dd>
-      <dt th:text="#{finance.financeAmount}">Amount financed</dt><dd th:text="${@fmt.amount(t.currencyCode(), t.financeAmount())}">USD 100.00</dd>
-      <dt th:text="#{txn.outstanding}">Outstanding</dt><dd th:text="${@fmt.amount(t.currencyCode(), t.outstanding())}">USD 100.00</dd>
-      <dt th:text="#{finance.startDate}">Start date</dt><dd th:text="${t.startDate()}">2026-10-26</dd>
-      <dt th:text="#{finance.maturityDate}">Maturity date</dt><dd th:text="${t.maturityDate()}">2026-12-25</dd>
-      <dt th:text="#{txn.tiMasterRef}">Bank's reference</dt><dd th:text="${@fmt.text(t.tiMasterRef())}">FSA906260001</dd>
-      <dt th:text="#{txn.createdBy}">Requested by</dt><dd th:text="${t.createdBy()}">demo</dd>
-      <dt th:text="#{txn.createdAt}">Requested at</dt><dd th:text="${@fmt.time(t.createdAt())}">2026-10-26 10:00:00 UTC</dd>
-    </dl>
-  </section>
+    <main class="content">
+      <div class="notice warn" role="status" th:if="${notice != null}"><span th:text="#{${notice}}">A repayment cannot start yet.</span></div>
+      <div class="notice" role="status" th:if="${view.waiting()}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+        <span th:text="#{txn.waiting}">Something is with the bank. This page updates itself.</span>
+      </div>
 
-  <section>
-    <h2 th:text="#{txn.section.repay}">Repayment</h2>
-    <p th:if="${view.canRepay()}">
-      <a class="button" th:href="@{/transactions/{id}/repay(id=${t.id()})}" th:text="#{txn.repay.start}">Repay this finance</a>
-    </p>
-    <p th:unless="${view.canRepay()}" th:text="#{${view.whyNoRepay().get()}}">A repayment can start once the bank has booked the finance.</p>
-  </section>
+      <div class="page-head">
+        <div>
+          <span class="eyebrow" th:text="#{'txn.product.' + ${t.productCode()}}">Trade finance</span>
+          <div class="event-title">
+            <h1 class="mono" th:text="${t.eBankMasterRef()}">TF2610230930001A</h1>
+            <span class="pill" th:classappend="${statusTone}" th:text="#{${statusKey}}">Live</span>
+          </div>
+          <p class="lead" th:text="#{txn.headline(${t.theirReference()}, ${t.createdBy()}, ${@fmt.date(t.startDate())})}">Your reference FIN-REQ-2026-9 · requested by demo</p>
+        </div>
+        <div class="actions">
+          <a class="btn" th:if="${view.canRepay()}" th:href="@{/transactions/{id}/repay(id=${t.id()})}" th:text="#{txn.repay.start}">Repay this finance</a>
+          <th:block th:unless="${view.canRepay()}">
+            <span class="btn disabled" aria-disabled="true" th:text="#{txn.repay.start}">Repay this finance</span>
+            <p class="small muted" th:text="#{${view.whyNoRepay().get()}}">Another request on this finance is with the bank.</p>
+          </th:block>
+        </div>
+      </div>
 
-  <section>
-    <h2 th:text="#{txn.section.events}">Events</h2>
-    <div class="event" th:each="ev : ${view.events()}" th:with="e=${ev.event()}">
-      <h3>
-        <span th:text="${e.seq()} + '. ' + #{'txn.event.' + ${e.type().name()}}">1. Request finance</span>
-        – <span th:class="'status status-' + ${e.status().name()}" th:text="#{'txn.eventStatus.' + ${e.status().name()}}">Completed</span>
-      </h3>
-      <dl class="summary">
-        <dt th:text="#{txn.eventRef}">Event number</dt><dd th:text="${e.eBankEventRef()}">FSA0001-001</dd>
-        <dt th:text="#{txn.tiEventRef}">Bank's event reference</dt><dd th:text="${@fmt.text(e.tiEventRef())}">CRE001</dd>
-        <dt th:text="#{txn.createdBy}">Requested by</dt><dd th:text="${e.createdBy() + ', ' + @fmt.time(e.createdAt())}">demo</dd>
-        <dt th:text="#{txn.completedAt}">Decided at</dt><dd th:text="${@fmt.time(e.completedAt())}"></dd>
-        <th:block th:if="${ev.create().isPresent()}" th:with="c=${ev.create().get()}">
-          <dt th:text="#{finance.financeAmount}">Amount to finance</dt><dd th:text="${@fmt.amount(c.financeAmount().currencyCode(), c.financeAmount().amount())}">USD 100.00</dd>
-          <dt th:text="#{finance.tenorDays}">Tenor in days</dt><dd th:text="${c.tenorDays()}">60</dd>
-          <dt th:text="#{finance.productType}">Product type</dt><dd th:text="${c.productType()}">PSF</dd>
-        </th:block>
-        <th:block th:if="${ev.repay().isPresent()}" th:with="r=${ev.repay().get()}">
-          <dt th:text="#{repay.reference}">Repayment reference</dt><dd th:text="${r.repaymentReference()}">RPY1</dd>
-          <dt th:text="#{repay.action}">Repayment type</dt><dd th:text="#{'repay.action.' + ${r.action().name()}}">Final</dd>
-          <dt th:text="#{repay.valueDate}">Value date</dt><dd th:text="${r.valueDate()}">2026-11-01</dd>
-          <dt th:text="#{repay.principal}">Principal</dt><dd th:text="${@fmt.amount(r.principal().currencyCode(), r.principal().amount())}">USD 100.00</dd>
-          <dt th:text="#{repay.interest}">Interest</dt><dd th:text="${@fmt.amount(r.principal().currencyCode(), r.interest())}">USD 0.00</dd>
-          <dt th:text="#{repay.total}">Total</dt><dd th:text="${@fmt.amount(r.principal().currencyCode(), r.total())}">USD 100.00</dd>
-        </th:block>
-        <th:block th:if="${ev.delivery().isPresent()}" th:with="d=${ev.delivery().get()}">
-          <dt th:text="#{txn.messageRef}">Message reference</dt><dd th:text="${d.theirRef()}">MSG1</dd>
-          <dt th:text="#{txn.delivery}">Delivery</dt>
-          <dd>
-            <span th:text="#{'txn.delivery.' + ${d.status().name()}}">Sent</span>
-            <span th:if="${d.sentAt().isPresent()}" th:text="${@fmt.time(d.sentAt())}"></span>
-          </dd>
-          <dt th:if="${d.replyStatus().isPresent()}" th:text="#{txn.reply}">Bank's system replied</dt>
-          <dd th:if="${d.replyStatus().isPresent()}" th:text="${d.replyStatus().get() + ' ' + @fmt.text(d.replyDetails())}">SUCCEEDED</dd>
-          <dt th:if="${d.lastError().isPresent()}" th:text="#{txn.deliveryError}">Delivery problem</dt>
-          <dd th:if="${d.lastError().isPresent()}" th:text="${d.lastError().get()}">Queue not reachable</dd>
-        </th:block>
-        <th:block th:if="${e.bankComment().isPresent()}">
-          <dt th:text="#{txn.bankComment}">Bank's comment</dt><dd th:text="${e.bankComment().get()}">OK</dd>
-        </th:block>
-        <th:block th:if="${e.errorText().isPresent()}">
-          <dt th:text="#{txn.errorText}">Reason</dt><dd th:text="${e.errorText().get()}">Refused</dd>
-        </th:block>
-      </dl>
-    </div>
-  </section>
+      <section class="grid-tiles" th:aria-label="#{txn.figures}">
+        <div class="card tile">
+          <span class="k" th:text="#{txn.financed}">Amount financed</span>
+          <span class="v money" th:text="${@fmt.amount(t.currencyCode(), t.financeAmount())}">USD 102.00</span>
+          <span class="small muted" th:text="${t.tiMasterRef().isPresent()} ? #{txn.financed.booked} : #{txn.financed.requested}">Booked by the bank</span>
+        </div>
+        <div class="card tile">
+          <span class="k" th:text="#{txn.outstanding}">Outstanding</span>
+          <span class="v money" th:text="${t.outstanding().isPresent()} ? ${@fmt.amount(t.currencyCode(), t.outstanding())} : '–'">USD 52.00</span>
+          <progress class="repaid" max="100" th:value="${repaidPercent}" th:aria-label="#{txn.repaidPercent(${repaidPercent})}">49</progress>
+          <span class="small muted" th:text="#{txn.repaidPercent(${repaidPercent})}">49% repaid</span>
+        </div>
+        <div class="card tile">
+          <span class="k" th:text="#{finance.maturityDate}">Maturity</span>
+          <span class="v money" th:text="${@fmt.date(t.maturityDate())}">25 Dec 2026</span>
+          <span class="small muted" th:text="#{txn.fromStart(${@fmt.date(t.startDate())})}">From 26 Oct 2026</span>
+        </div>
+        <div class="card tile">
+          <span class="k" th:text="#{txn.tiMasterRef}">Bank's reference</span>
+          <span class="v money" th:text="${t.tiMasterRef().orElse('–')}">C001PSF0000001ID</span>
+          <span class="small muted" th:text="#{txn.quoteIt}">Quote it when you call the trade desk</span>
+        </div>
+      </section>
 
-  <section th:unless="${view.documents().isEmpty()}">
-    <h2 th:text="#{txn.section.documents}">Documents from the bank</h2>
-    <ul>
-      <li th:each="d : ${view.documents()}">
-        <a th:href="@{/transactions/{id}/documents/{doc}(id=${t.id()},doc=${d.id()})}"
-           th:text="${#strings.isEmpty(d.description()) ? d.documentId() : d.description()}">Advice</a>
-        <span class="hint" th:text="${@fmt.time(d.receivedAt())}"></span>
-      </li>
-    </ul>
-  </section>
+      <div class="split">
+        <section class="main" aria-labelledby="events">
+          <h2 id="events" th:text="#{txn.section.events}">Events</h2>
+          <ol class="events">
+            <li class="card event" th:each="c : ${cards}" th:with="e=${c.view().event()}">
+              <div class="event-head">
+                <div class="event-title">
+                  <span class="seq" th:text="${e.seq()}">1</span>
+                  <span>
+                    <b th:text="#{'txn.event.' + ${e.type().name()}}">Request finance</b>
+                    <span class="small muted" th:text="#{txn.requestedBy(${e.createdBy()}, ${@fmt.time(e.createdAt())})}">Requested by demo</span>
+                  </span>
+                </div>
+                <span class="pill" th:classappend="${c.tone()}" th:text="#{${c.statusKey()}}">Completed by the bank</span>
+              </div>
 
-  <p><a th:href="@{/transactions}" th:text="#{txn.backToList}">Back to my transactions</a></p>
-</main>
-<footer th:replace="~{fragments/layout :: footer}"></footer>
+              <ol class="steps" th:aria-label="#{txn.progress}">
+                <li class="step" th:each="s : ${c.steps()}" th:classappend="${s.cls()}">
+                  <span class="dot"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg></span>
+                  <span th:text="#{${s.key()}}">Sent to the bank</span>
+                  <time th:if="${s.at().isPresent()}" th:text="${@fmt.time(s.at())}">09:30</time>
+                </li>
+              </ol>
+
+              <dl class="facts" th:if="${c.view().create().isPresent()}" th:with="r=${c.view().create().get()}">
+                <div><dt th:text="#{finance.financeAmount}">Amount to finance</dt><dd class="mono" th:text="${@fmt.amount(r.financeAmount().currencyCode(), r.financeAmount().amount())}">USD 102.00</dd></div>
+                <div><dt th:text="#{finance.startDate}">Start date</dt><dd th:text="${@fmt.date(r.startDate())}">26 Oct 2026</dd></div>
+                <div><dt th:text="#{finance.tenorDays}">Tenor in days</dt><dd th:text="${r.tenorDays()}">60</dd></div>
+                <div><dt th:text="#{finance.maturityDate}">Maturity date</dt><dd th:text="${@fmt.date(r.maturityDate())}">25 Dec 2026</dd></div>
+              </dl>
+              <dl class="facts" th:if="${c.view().repay().isPresent()}" th:with="r=${c.view().repay().get()}">
+                <div><dt th:text="#{repay.action}">Repayment type</dt><dd th:text="#{'repay.action.' + ${r.action().name()}}">Final repayment</dd></div>
+                <div><dt th:text="#{repay.principal}">Principal</dt><dd class="mono" th:text="${@fmt.amount(r.principal().currencyCode(), r.principal().amount())}">USD 50.00</dd></div>
+                <div><dt th:text="#{repay.interest}">Interest</dt><dd class="mono" th:text="${@fmt.amount(r.principal().currencyCode(), r.interest())}">USD 1.25</dd></div>
+                <div><dt th:text="#{repay.valueDate}">Value date</dt><dd th:text="${@fmt.date(r.valueDate())}">20 Nov 2026</dd></div>
+              </dl>
+
+              <p class="comment" th:if="${e.bankComment().isPresent()}"><b th:text="#{txn.bankComment} + ':'">Bank's comment:</b> <span th:text="${e.bankComment().get()}">We accept this financing request</span></p>
+              <p class="comment bad" th:if="${e.errorText().isPresent()}"><b th:text="#{txn.errorText} + ':'">Reason:</b> <span th:text="${e.errorText().get()}">Refused</span></p>
+
+              <div class="event-foot">
+                <details>
+                  <summary th:text="#{txn.refs}">Reference details</summary>
+                  <p class="refs">
+                    <span th:text="#{txn.eventRef} + ' ' + ${e.eBankEventRef()}">Event number</span><br>
+                    <span th:text="#{txn.tiEventRef} + ' ' + ${e.tiEventRef().orElse('–')}">Bank's event reference</span><br>
+                    <span th:if="${c.view().delivery().isPresent()}" th:text="#{txn.messageRef} + ' ' + ${c.view().delivery().get().theirRef()}">Message reference</span>
+                  </p>
+                </details>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <aside class="side">
+          <section class="card card-pad">
+            <h2 th:text="#{txn.details}">Finance details</h2>
+            <dl class="pairs">
+              <div><dt th:text="#{finance.section.customer}">Customer</dt><dd><span th:text="${t.customer().name()}">POC TEST CUSTOMER</span><br><span class="mono" th:text="${t.customer().mnemonic()}">0009990001</span></dd></div>
+              <div><dt th:text="#{finance.customer.branch}">Branch</dt><dd th:text="${t.customer().behalfOfBranch()}">001</dd></div>
+              <div><dt th:text="#{finance.theirReference}">Your reference</dt><dd th:text="${t.theirReference()}">FIN-REQ-2026-9</dd></div>
+              <div th:if="${t.tiStatus().isPresent()}"><dt th:text="#{txn.tiStatus}">Status at the bank</dt><dd th:text="${t.tiStatus().get()}">LIV</dd></div>
+            </dl>
+          </section>
+          <section class="card card-pad">
+            <h2 th:text="#{txn.section.documents}">Documents from the bank</h2>
+            <p class="small muted" th:if="${view.documents().isEmpty()}" th:text="#{txn.noDocuments}">None yet.</p>
+            <ul class="list" th:unless="${view.documents().isEmpty()}">
+              <li th:each="d : ${view.documents()}">
+                <span>
+                  <a th:href="@{/transactions/{id}/documents/{doc}(id=${t.id()},doc=${d.id()})}" th:text="${#strings.isEmpty(d.description()) ? d.documentId() : d.description()}">Debit/Credit Advice</a><br>
+                  <span class="small muted" th:text="${@fmt.time(d.receivedAt())}">27 Oct 2026 10:12 UTC</span>
+                </span>
+              </li>
+            </ul>
+          </section>
+          <section class="card dark card-pad">
+            <h2 th:text="#{txn.help}">Questions about this finance?</h2>
+            <p class="small" th:text="#{txn.help.text(${t.tiMasterRef().orElse(t.eBankMasterRef())})}">Call the trade desk and quote C001PSF0000001ID.</p>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
 </body>
 </html>

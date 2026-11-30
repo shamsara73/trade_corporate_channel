@@ -2,12 +2,18 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head th:replace="~{fragments/layout :: head(#{repay.title})}"></head>
 <body>
-<header th:replace="~{fragments/layout :: header}"></header>
-<main th:with="t=${view.txn()}">
-  <h1 th:text="#{repay.title}">Repay a finance</h1>
-  <p th:text="#{repay.intro}">The repayment is sent to the bank's trade system as a new event of this transaction.</p>
+<div class="app" th:with="t=${view.txn()}">
+  <nav th:replace="~{fragments/layout :: menu('finance')}"></nav>
+  <div class="app-main">
+    <header class="topbar">
+      <nav class="crumbs" th:aria-label="#{nav.crumbs}"><a th:href="@{/dashboard}" th:text="#{dashboard.title}">Dashboard</a><span aria-hidden="true">/</span><a th:href="@{/finance}" th:text="#{product.finance.title}">Trade finance</a><span aria-hidden="true">/</span><a class="mono" th:href="@{/transactions/{id}(id=${t.id()})}" th:text="${t.eBankMasterRef()}">TF…</a><span aria-hidden="true">/</span><b th:text="#{repay.title}">Repay</b></nav>
+      <div th:replace="~{fragments/layout :: account}"></div>
+    </header>
+<main class="content">
+  <div class="page-head"><div><h1 th:text="#{repay.title}">Repay a finance</h1>
+  <p class="lead" th:text="#{repay.intro}">The repayment is sent to the bank's trade system as a new event of this transaction.</p></div></div>
 
-  <section class="readonly">
+  <section class="readonly card card-pad">
     <h2 th:text="#{txn.section.summary}">Summary</h2>
     <dl>
       <dt th:text="#{txn.masterRef}">Transaction number</dt><dd th:text="${t.eBankMasterRef()}">FSA0001</dd>
@@ -25,12 +31,12 @@
     </div>
     <fieldset>
       <legend th:text="#{repay.section}">Repayment</legend>
-      <div class="field">
+      <div class="field" th:classappend="${#fields.hasErrors('repaymentReference')} ? 'field-error'">
         <label for="repaymentReference" th:text="#{repay.reference}">Repayment reference</label>
         <input th:field="*{repaymentReference}" type="text" maxlength="34" required>
         <p class="error" th:if="${#fields.hasErrors('repaymentReference')}" th:errors="*{repaymentReference}"></p>
       </div>
-      <div class="field">
+      <div class="field" th:classappend="${#fields.hasErrors('action')} ? 'field-error'">
         <label for="action" th:text="#{repay.action}">Repayment type</label>
         <select th:field="*{action}">
           <option th:each="a : ${actions}" th:value="${a.name()}" th:text="#{'repay.action.' + ${a.name()}}">Final</option>
@@ -38,34 +44,35 @@
         <p class="hint" th:text="#{repay.action.hint}">A final repayment repays everything outstanding.</p>
         <p class="error" th:if="${#fields.hasErrors('action')}" th:errors="*{action}"></p>
       </div>
-      <div class="field">
+      <div class="field" th:classappend="${#fields.hasErrors('valueDate')} ? 'field-error'">
         <label for="valueDate" th:text="#{repay.valueDate}">Value date</label>
         <input th:field="*{valueDate}" type="date" required>
         <p class="error" th:if="${#fields.hasErrors('valueDate')}" th:errors="*{valueDate}"></p>
       </div>
-      <div class="field">
+      <div class="field" th:classappend="${#fields.hasErrors('payer')} ? 'field-error'">
         <label for="payer" th:text="#{repay.payer}">Paid by</label>
         <select th:field="*{payer}">
           <option th:each="p : ${payers}" th:value="${p.name()}" th:text="#{'repay.payer.' + ${p.name()}}">Debit party</option>
         </select>
         <p class="error" th:if="${#fields.hasErrors('payer')}" th:errors="*{payer}"></p>
       </div>
-      <div class="field">
+      <div class="field" th:classappend="${#fields.hasErrors('principal')} ? 'field-error'">
         <label for="principal" th:text="#{repay.principal} + ' (' + ${t.currencyCode()} + ')'">Principal (USD)</label>
         <input th:field="*{principal}" type="text" inputmode="decimal" required>
         <p class="error" th:if="${#fields.hasErrors('principal')}" th:errors="*{principal}"></p>
       </div>
-      <div class="field">
+      <div class="field" th:classappend="${#fields.hasErrors('interest')} ? 'field-error'">
         <label for="interest" th:text="#{repay.interest} + ' (' + ${t.currencyCode()} + ')'">Interest (USD)</label>
         <input th:field="*{interest}" type="text" inputmode="decimal">
         <p class="hint" th:text="#{repay.interest.hint}">Leave empty if no interest is paid with this repayment.</p>
         <p class="error" th:if="${#fields.hasErrors('interest')}" th:errors="*{interest}"></p>
       </div>
     </fieldset>
-    <button type="submit" class="primary" th:text="#{repay.send}">Send the repayment to the bank</button>
+    <button type="submit" class="btn" th:text="#{repay.send}">Send the repayment to the bank</button>
   </form>
   <p><a th:href="@{/transactions/{id}(id=${t.id()})}" th:text="#{repay.cancel}">Back to the transaction</a></p>
 </main>
-<footer th:replace="~{fragments/layout :: footer}"></footer>
+  </div>
+</div>
 </body>
 </html>

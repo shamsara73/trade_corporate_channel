@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head(#{product.finance.title})}"></head>
+<body>
+<div class="app">
+  <nav th:replace="~{fragments/layout :: menu('finance')}"></nav>
+  <div class="app-main">
+    <header class="topbar">
+      <nav class="crumbs" th:aria-label="#{nav.crumbs}"><a th:href="@{/dashboard}" th:text="#{dashboard.title}">Dashboard</a><span aria-hidden="true">/</span><span th:text="#{nav.finance}">Finance</span><span aria-hidden="true">/</span><b th:text="#{product.finance.title}">Trade finance</b></nav>
+      <div th:replace="~{fragments/layout :: account}"></div>
+    </header>
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <h1 th:text="#{product.finance.title}">Trade finance</h1>
+          <p class="lead" th:text="#{product.finance.lead}">Borrow against a purchase or sale for a fixed tenor, then repay in full or in parts.</p>
+        </div>
+        <div class="actions">
+          <a class="btn" th:href="@{/finance/new}" th:text="#{product.finance.new}">Request finance</a>
+        </div>
+      </div>
+
+      <nav class="tabs" th:aria-label="#{product.filter}">
+        <a th:each="t : ${tabs}" th:href="@{/finance(status=${t.filter().name()})}" th:classappend="${t.on()} ? 'on'" th:aria-current="${t.on()} ? 'page'">
+          <span th:text="#{'product.tab.' + ${t.filter().name()}}">All</span><span class="count" th:text="${t.count()}">6</span>
+        </a>
+      </nav>
+
+      <div class="split">
+        <section class="card main">
+          <div class="card-head"><h2 th:text="#{product.finance.yours}">Your finances</h2></div>
+          <p class="empty" th:if="${rows.isEmpty()}" th:text="#{product.none}">Nothing here.</p>
+          <div class="table-box" th:unless="${rows.isEmpty()}">
+            <table th:replace="~{transactions/list :: table(${rows})}"></table>
+          </div>
+        </section>
+        <aside class="side">
+          <section class="card card-pad">
+            <h2 th:text="#{product.canDo}">What you can do</h2>
+            <ul class="list">
+              <li><span><b th:text="#{product.finance.new}">Request finance</b><br><span class="small muted" th:text="#{product.finance.do1}">Any time; the bank books it after review.</span></span></li>
+              <li><span><b th:text="#{product.finance.repay}">Repay</b><br><span class="small muted" th:text="#{product.finance.do2}">Open the finance and choose Repay.</span></span></li>
+              <li><span><b th:text="#{product.finance.advice}">Download advices</b><br><span class="small muted" th:text="#{product.finance.do3}">When the bank completes an event.</span></span></li>
+            </ul>
+          </section>
+          <section class="card card-pad">
+            <h2 th:text="#{product.goodToKnow}">Good to know</h2>
+            <p class="small muted" th:text="#{product.finance.note}">A repayment can start only after the bank has booked the finance.</p>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>
