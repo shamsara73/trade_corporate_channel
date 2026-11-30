@@ -6,3 +6,4 @@ target/
 sent-messages/
 data/
 ti-inbox/
+.claude/settings.local.json
