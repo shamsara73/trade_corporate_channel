@@ -88,6 +88,10 @@ catalogue    →  nothing
 
 The data model, life cycle and rules of the first product: [Finance Standalone transactions and events](fsa-transaction-model.md).
 
+## User interface
+
+Style, pages and templates: [UI design](ui-design.md).
+
 ## Package responsibilities
 
 | Package | Owns | Must not |

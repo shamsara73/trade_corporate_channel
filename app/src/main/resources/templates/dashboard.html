@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head(#{dashboard.title})}"></head>
+<body>
+<div class="app">
+  <nav th:replace="~{fragments/layout :: menu('dashboard')}"></nav>
+  <div class="app-main">
+    <header class="topbar">
+      <nav class="crumbs" th:aria-label="#{nav.crumbs}"><b th:text="#{dashboard.title}">Dashboard</b></nav>
+      <div th:replace="~{fragments/layout :: account}"></div>
+    </header>
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <h1 th:text="#{dashboard.title}">Dashboard</h1>
+          <p class="lead" th:text="#{dashboard.lead}">Where your requests stand with the bank.</p>
+        </div>
+        <div class="actions">
+          <a class="btn secondary" th:href="@{/finance}" th:text="#{dashboard.repay}">Repay a finance</a>
+          <a class="btn" th:href="@{/finance/new}" th:text="#{product.finance.new}">Request finance</a>
+        </div>
+      </div>
+
+      <section class="grid-tiles" th:aria-label="#{dashboard.summary}">
+        <a class="card tile" th:href="@{/finance(status='BANK')}"><span class="k bank" th:text="#{dashboard.withBank}">With the bank</span><span class="v" th:text="${withBank}">2</span></a>
+        <a class="card tile" th:href="@{/finance(status='LIVE')}"><span class="k ok" th:text="#{dashboard.live}">Live finances</span><span class="v" th:text="${live}">3</span></a>
+        <a class="card tile" th:href="@{/finance(status='CLOSED')}"><span class="k" th:text="#{dashboard.repaid}">Repaid</span><span class="v" th:text="${repaid}">5</span></a>
+        <a class="card tile" th:href="@{/finance(status='CLOSED')}"><span class="k bad" th:text="#{dashboard.refused}">Refused or not delivered</span><span class="v" th:text="${refused}">1</span></a>
+      </section>
+
+      <div class="split">
+        <section class="card main">
+          <div class="card-head">
+            <h2 th:text="#{dashboard.recent}">Recent transactions</h2>
+            <a class="more" th:href="@{/transactions}"><span th:text="#{dashboard.seeAll}">See all</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+          </div>
+          <p class="empty" th:if="${rows.isEmpty()}" th:text="#{txn.list.empty}">You have no transactions yet.</p>
+          <div class="table-box" th:unless="${rows.isEmpty()}">
+            <table th:replace="~{transactions/list :: table(${rows})}"></table>
+          </div>
+        </section>
+
+        <section class="card side">
+          <div class="card-head"><h2 th:text="#{dashboard.fromBank}">From the bank</h2></div>
+          <div class="card-pad">
+            <p class="muted" th:if="${news.isEmpty()}" th:text="#{dashboard.noNews}">Nothing yet.</p>
+            <ol class="list news" th:unless="${news.isEmpty()}">
+              <li th:each="n : ${news}">
+                <span class="pill" th:classappend="${n.tone()}" th:text="#{${n.statusKey()}}">Completed</span>
+                <span>
+                  <b th:text="#{'txn.event.' + ${n.event().type().name()}}">Request finance</b>
+                  · <a class="mono" th:href="@{/transactions/{id}(id=${n.row().txn().id()})}" th:text="${n.row().txn().eBankMasterRef()}">TF26...</a><br>
+                  <span class="small muted" th:if="${n.event().bankComment().isPresent()}" th:text="${n.event().bankComment().get()}">We accept this financing request</span><br>
+                  <span class="small muted" th:text="${@fmt.time(n.event().updatedAt())}">2026-11-30 09:42 UTC</span>
+                </span>
+              </li>
+            </ol>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

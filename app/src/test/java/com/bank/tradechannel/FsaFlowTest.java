@@ -184,7 +184,10 @@ class FsaFlowTest {
     assertThat(router.accept(serviceResponse(sent.theirRef(), "SUCCEEDED"), "test")).isEqualTo(Outcome.MATCHED);
     assertThat(event(id, EventType.CREATE)).isEqualTo(EventStatus.RECEIVED);
     mvc.perform(get("/transactions/{id}", id).with(user("demo")))
-        .andExpect(content().string(containsString("http-equiv=\"refresh\"")));
+        .andExpect(content().string(containsString("http-equiv=\"refresh\"")))
+        .andExpect(content().string(containsString("class=\"step now\"")))
+        .andExpect(content().string(containsString("Received by the bank")))
+        .andExpect(content().string(not(containsString(" style=\""))));
 
     String ack = ack(id, EventType.CREATE, "10200");
     assertThat(router.accept(ack, "test")).isEqualTo(Outcome.MATCHED);

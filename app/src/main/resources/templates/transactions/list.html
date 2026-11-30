@@ -2,36 +2,52 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head th:replace="~{fragments/layout :: head(#{txn.list.title})}"></head>
 <body>
-<header th:replace="~{fragments/layout :: header}"></header>
-<main>
-  <h1 th:text="#{txn.list.title}">My transactions</h1>
-  <p th:if="${transactions.isEmpty()}" th:text="#{txn.list.empty}">You have no transactions yet.</p>
-  <table class="data" th:unless="${transactions.isEmpty()}">
-    <thead>
-    <tr>
-      <th th:text="#{txn.masterRef}">Transaction number</th>
-      <th th:text="#{finance.theirReference}">Your reference</th>
-      <th th:text="#{txn.product}">Product</th>
-      <th th:text="#{finance.financeAmount}">Amount</th>
-      <th th:text="#{txn.outstanding}">Outstanding</th>
-      <th th:text="#{finance.maturityDate}">Maturity</th>
-      <th th:text="#{txn.status}">Status</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="t : ${transactions}">
-      <td><a th:href="@{/transactions/{id}(id=${t.id()})}" th:text="${t.eBankMasterRef()}">FSA0001</a></td>
-      <td th:text="${t.theirReference()}">REF</td>
-      <td th:text="#{'txn.product.' + ${t.productCode()}}">Standalone finance</td>
-      <td th:text="${@fmt.amount(t.currencyCode(), t.financeAmount())}">USD 100.00</td>
-      <td th:text="${@fmt.amount(t.currencyCode(), t.outstanding())}">USD 100.00</td>
-      <td th:text="${t.maturityDate()}">2026-12-01</td>
-      <td><span th:class="'status status-' + ${t.status().name()}" th:text="#{'txn.status.' + ${t.status().name()}}">Live</span></td>
-    </tr>
-    </tbody>
-  </table>
-  <p><a th:href="@{/finance/new}" th:text="#{home.financeLink}">Request standalone finance</a></p>
-</main>
-<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div class="app">
+  <nav th:replace="~{fragments/layout :: menu('transactions')}"></nav>
+  <div class="app-main">
+    <header class="topbar">
+      <nav class="crumbs" th:aria-label="#{nav.crumbs}"><a th:href="@{/dashboard}" th:text="#{dashboard.title}">Dashboard</a><span aria-hidden="true">/</span><b th:text="#{txn.list.title}">All transactions</b></nav>
+      <div th:replace="~{fragments/layout :: account}"></div>
+    </header>
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <h1 th:text="#{txn.list.title}">All transactions</h1>
+          <p class="lead" th:text="#{txn.list.lead}">Every transaction of your company, newest first.</p>
+        </div>
+      </div>
+      <section class="card">
+        <p class="empty" th:if="${rows.isEmpty()}" th:text="#{txn.list.empty}">You have no transactions yet.</p>
+        <div class="table-box" th:unless="${rows.isEmpty()}">
+          <!-- Shared with the dashboard and the product pages. -->
+          <table class="data" th:fragment="table(rows)">
+            <thead>
+              <tr>
+                <th scope="col" th:text="#{txn.masterRef}">Transaction</th>
+                <th scope="col" th:text="#{txn.product}">Product</th>
+                <th scope="col" th:text="#{finance.theirReference}">Your reference</th>
+                <th scope="col" class="num" th:text="#{txn.amount}">Amount</th>
+                <th scope="col" class="num" th:text="#{txn.outstanding}">Outstanding</th>
+                <th scope="col" th:text="#{finance.maturityDate}">Maturity</th>
+                <th scope="col" th:text="#{txn.status}">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="r : ${rows}">
+                <td class="mono"><a th:href="@{/transactions/{id}(id=${r.txn().id()})}" th:text="${r.txn().eBankMasterRef()}">TF2610230930001A</a></td>
+                <td th:text="#{'txn.product.' + ${r.txn().productCode()}}">Trade finance</td>
+                <td th:text="${r.txn().theirReference()}">FIN-REQ-2026-9</td>
+                <td class="num" th:text="${@fmt.amount(r.txn().currencyCode(), r.txn().financeAmount())}">USD 102.00</td>
+                <td class="num" th:text="${r.txn().outstanding().isPresent()} ? ${@fmt.amount(r.txn().currencyCode(), r.txn().outstanding())} : '–'">USD 52.00</td>
+                <td th:text="${@fmt.date(r.txn().maturityDate())}">25 Dec 2026</td>
+                <td><span class="pill" th:classappend="${r.tone()}" th:text="#{${r.statusKey()}}">Live</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
 </body>
 </html>

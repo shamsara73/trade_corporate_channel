@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head(#{landing.title})}"></head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="site-brand" th:href="@{/}">
+      <span class="logo-slot" th:text="#{landing.logo}">[BANK LOGO]</span>
+      <span th:text="#{app.name}">Trade Corporate Channel</span>
+    </a>
+    <nav class="site-nav" th:aria-label="#{landing.navLabel}">
+      <a href="#products" th:text="#{landing.nav.products}">Products</a>
+      <a href="#how" th:text="#{landing.nav.how}">How it works</a>
+      <a href="#help" th:text="#{landing.nav.help}">Help</a>
+    </nav>
+    <a class="upper lock" href="#signin">
+      <span aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B2B2B" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 018 0v4"></path></svg></span>
+      <span th:text="#{login.submit}">Sign in</span>
+    </a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-photo">
+      <span class="small" th:text="#{landing.photo}">[CAMPAIGN PHOTO]</span>
+      <div>
+        <h2 th:utext="#{landing.photo.title}">Trade, without<br>the paperwork</h2>
+        <p th:text="#{landing.photo.text}">Finance, letters of credit and guarantees, sent straight to the bank's trade desk.</p>
+      </div>
+      <div class="slides" aria-hidden="true"><span></span><span></span><span></span></div>
+    </div>
+
+    <div class="hero-main">
+      <div class="hero-row">
+        <div class="hero-text">
+          <h1 th:text="#{landing.heading}">Welcome to your trade desk.</h1>
+          <p th:text="#{landing.lead}">Request, approve and follow your company's trade transactions until the bank completes them.</p>
+          <a class="btn" href="#access" th:text="#{landing.getAccess}">New here? Get access for your company</a>
+        </div>
+
+        <form id="signin" class="signin" th:action="@{/login}" method="post">
+          <h2 th:text="#{login.title}">Sign in</h2>
+          <div class="notice bad" role="alert" th:if="${param.error}"><span th:text="#{login.failed}">Wrong user ID or password.</span></div>
+          <div class="notice" role="status" th:if="${param.logout}"><span th:text="#{login.signedOut}">You have been signed out.</span></div>
+          <div class="field">
+            <label for="username" th:text="#{login.username}">User ID</label>
+            <input id="username" name="username" type="text" autocomplete="username" required>
+          </div>
+          <div class="field">
+            <div class="row">
+              <label for="password" th:text="#{login.password}">Password</label>
+              <a class="small" href="#help" th:text="#{login.forgot}">Forgot password?</a>
+            </div>
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+          </div>
+          <button type="submit" class="btn wide" th:text="#{login.submit}">Sign in</button>
+          <p class="small muted" th:text="#{login.note}">We never ask for your password by e-mail or phone.</p>
+        </form>
+      </div>
+
+      <ul id="products" class="shortcuts" th:aria-label="#{landing.nav.products}">
+        <li class="shortcut">
+          <span class="circle" aria-hidden="true"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#2B2B2B" stroke-width="1.5"><path d="M4 7h16v10H4zM4 11h16M8 15h3"></path></svg></span>
+          <span th:text="#{product.finance.title}">Trade finance</span><span class="state" th:text="#{landing.available}">Available</span>
+        </li>
+        <li class="shortcut">
+          <span class="circle" aria-hidden="true"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#2B2B2B" stroke-width="1.5"><path d="M6 3h9l3 3v15H6zM9 10h6M9 14h6M9 18h4"></path></svg></span>
+          <span th:text="#{product.import-lc.menu}">Import LC</span><span class="state" th:text="#{landing.coming}">Coming</span>
+        </li>
+        <li class="shortcut">
+          <span class="circle" aria-hidden="true"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#2B2B2B" stroke-width="1.5"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"></path></svg></span>
+          <span th:text="#{landing.guarantees}">Guarantees</span><span class="state" th:text="#{landing.coming}">Coming</span>
+        </li>
+        <li class="shortcut">
+          <span class="circle" aria-hidden="true"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#2B2B2B" stroke-width="1.5"><path d="M4 12h12M12 6l6 6-6 6M20 4v16"></path></svg></span>
+          <span th:text="#{product.export-lc.menu}">Export LC</span><span class="state" th:text="#{landing.coming}">Coming</span>
+        </li>
+        <li class="shortcut">
+          <span class="circle" aria-hidden="true"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#2B2B2B" stroke-width="1.5"><path d="M3 8l9-5 9 5v11H3zM3 8l9 6 9-6"></path></svg></span>
+          <span th:text="#{product.collections.menu}">Collections</span><span class="state" th:text="#{landing.coming}">Coming</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="wrap cards3">
+    <section class="card">
+      <h2 th:text="#{landing.news}">News and notices</h2>
+      <ul class="list">
+        <li><span class="small muted" th:text="#{landing.news1.date}">[DATE]</span><span th:text="#{landing.news1.text}">Trade finance is now available in the channel</span></li>
+        <li><span class="small muted" th:text="#{landing.news2.date}">[DATE]</span><span th:text="#{landing.news2.text}">[Service window or holiday notice]</span></li>
+      </ul>
+    </section>
+    <section id="how" class="card">
+      <h2 th:text="#{landing.nav.how}">How it works</h2>
+      <ol class="list">
+        <li><b th:text="#{landing.how1.title}">Prepare.</b><span th:text="#{landing.how1.text}">A maker fills in the request; we check it as you type.</span></li>
+        <li><b th:text="#{landing.how2.title}">Approve.</b><span th:text="#{landing.how2.text}">Your checkers approve within their limits.</span></li>
+        <li><b th:text="#{landing.how3.title}">Completed.</b><span th:text="#{landing.how3.text}">The bank's trade desk books it; you get its reference and advice.</span></li>
+      </ol>
+    </section>
+    <section id="help" class="card dark">
+      <h2 th:text="#{landing.desk}">Trade service desk</h2>
+      <ul class="list">
+        <li><span class="small muted" th:text="#{landing.phone}">Phone</span><span th:text="#{landing.phone.value}">[PHONE NUMBER]</span></li>
+        <li><span class="small muted" th:text="#{landing.email}">E-mail</span><span th:text="#{landing.email.value}">[E-MAIL ADDRESS]</span></li>
+        <li><span class="small muted" th:text="#{landing.hours}">Hours</span><span th:text="#{landing.hours.value}">[BUSINESS HOURS]</span></li>
+      </ul>
+    </section>
+  </div>
+
+  <section id="access" class="band">
+    <div class="wrap">
+      <div class="intro">
+        <h2 th:text="#{landing.access.title}">Not using it yet?</h2>
+        <p class="muted" th:text="#{landing.access.text}">Your relationship manager sets up your company. Your administrator then adds users, their roles and approval limits.</p>
+      </div>
+      <div class="faq">
+        <details><summary th:text="#{landing.faq1.q}">I forgot my password or lost my token</summary><p th:text="#{landing.faq1.a}">Ask your company administrator.</p></details>
+        <details><summary th:text="#{landing.faq2.q}">When does the bank process my request?</summary><p th:text="#{landing.faq2.a}">Any time.</p></details>
+        <details><summary th:text="#{landing.faq3.q}">How is my company protected?</summary><p th:text="#{landing.faq3.a}">Two-step sign-in.</p></details>
+        <details><summary th:text="#{landing.faq4.q}">Which products are available?</summary><p th:text="#{landing.faq4.a}">Trade finance now.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-crumb" th:text="#{landing.logo} + ' › ' + #{app.name}">[BANK LOGO] › Trade Corporate Channel</div>
+    <div class="footer-cols">
+      <nav th:aria-label="#{nav.finance}"><b th:text="#{nav.finance}">Finance</b><span th:text="#{product.finance.title}">Trade finance</span></nav>
+      <nav th:aria-label="#{nav.import}"><b th:text="#{nav.import}">Import</b><span th:text="#{product.import-lc.menu}">Import LC</span><span th:text="#{product.guarantees.menu}">Guarantees issued</span></nav>
+      <nav th:aria-label="#{nav.export}"><b th:text="#{nav.export}">Export</b><span th:text="#{product.export-lc.menu}">Export LC</span><span th:text="#{product.collections.menu}">Collections</span></nav>
+      <nav th:aria-label="#{landing.legal}"><b th:text="#{landing.legal}">Legal</b><a href="#" th:text="#{landing.terms}">Terms of use</a><a href="#" th:text="#{landing.privacy}">Privacy notice</a><a href="#" th:text="#{landing.accessibility}">Accessibility</a></nav>
+    </div>
+    <p class="small muted" th:text="#{landing.copyright}">© [YEAR] [BANK NAME]. [LICENCE / REGULATORY STATEMENT]</p>
+  </div>
+</footer>
+</body>
+</html>

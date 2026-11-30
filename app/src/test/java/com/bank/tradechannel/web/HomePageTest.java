@@ -2,10 +2,12 @@ package com.bank.tradechannel.web;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -15,7 +17,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 
-/** T0 acceptance: the home page renders, escapes model values and carries a CSRF token. */
+/** The public landing page and the shell: sign-in, escaping, CSRF, security headers. */
 @SpringBootTest(properties = "channel.web.environment-label=<script>alert(1)</script>")
 @AutoConfigureMockMvc
 class HomePageTest {
@@ -23,16 +25,29 @@ class HomePageTest {
   @Autowired MockMvc mvc;
 
   @Test
-  void rendersWithTextFromMessages() throws Exception {
+  void rendersTheLandingPageWithSignIn() throws Exception {
     mvc.perform(get("/"))
         .andExpect(status().isOk())
-        .andExpect(content().string(containsString("<h1>Welcome</h1>")))
+        .andExpect(content().string(containsString("Welcome to your trade desk.")))
+        .andExpect(content().string(containsString("action=\"/login\"")))
         .andExpect(content().string(containsString("Trade Corporate Channel")));
   }
 
   @Test
+  void aSignedInUserGoesToTheDashboard() throws Exception {
+    mvc.perform(get("/").with(user("demo"))).andExpect(redirectedUrl("/dashboard"));
+  }
+
+  @Test
+  void aFailedSignInIsShownOnTheLandingPage() throws Exception {
+    mvc.perform(get("/login").param("error", ""))
+        .andExpect(status().isOk())
+        .andExpect(content().string(containsString("Wrong user ID or password.")));
+  }
+
+  @Test
   void escapesModelValues() throws Exception {
-    mvc.perform(get("/"))
+    mvc.perform(get("/dashboard").with(user("demo")))
         .andExpect(content().string(not(containsString("<script>alert(1)</script>"))))
         .andExpect(content().string(containsString("&lt;script&gt;alert(1)&lt;/script&gt;")));
   }

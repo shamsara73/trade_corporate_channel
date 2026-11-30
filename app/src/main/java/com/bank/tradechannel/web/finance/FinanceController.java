@@ -4,12 +4,17 @@ import com.bank.tradechannel.domain.finance.FinanceRequest;
 import com.bank.tradechannel.domain.finance.FsaService;
 import com.bank.tradechannel.domain.finance.InterestFrom;
 import com.bank.tradechannel.domain.finance.Money;
+import com.bank.tradechannel.domain.txn.TxnStatus;
 import com.bank.tradechannel.web.CustomerProperties;
+import com.bank.tradechannel.web.Statuses;
+import com.bank.tradechannel.web.Statuses.Row;
 import jakarta.validation.Valid;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.Currency;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -18,6 +23,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import java.security.Principal;
 
 /**
@@ -49,6 +55,45 @@ class FinanceController {
     model.addAttribute("currencies", properties.currencies());
     model.addAttribute("productTypes", properties.productTypes());
     model.addAttribute("interestOptions", InterestFrom.values());
+  }
+
+  /** Status filters of the product page, in tab order. */
+  enum Filter {
+    ALL,
+    BANK,
+    LIVE,
+    CLOSED;
+
+    boolean matches(Row row) {
+      switch (this) {
+        case BANK:
+          return row.withBank();
+        case LIVE:
+          return !row.withBank() && row.txn().status() == TxnStatus.LIVE;
+        case CLOSED:
+          return !row.withBank() && row.txn().status().closed();
+        default:
+          return true;
+      }
+    }
+  }
+
+  /** One status tab: its filter, how many transactions it holds, and whether it is the one shown. */
+  record Tab(Filter filter, long count, boolean on) {}
+
+  /** The product page of Trade finance: the customer's finances, filtered by status. */
+  @GetMapping
+  String home(@RequestParam(defaultValue = "ALL") String status, Model model) {
+    Filter shown =
+        Arrays.stream(Filter.values()).filter(f -> f.name().equals(status)).findFirst().orElse(Filter.ALL);
+    List<Row> rows = Statuses.rows(service.summaries(customer.toCustomer()));
+    model.addAttribute(
+        "tabs",
+        Arrays.stream(Filter.values())
+            .map(f -> new Tab(f, rows.stream().filter(f::matches).count(), f == shown))
+            .toList());
+    model.addAttribute("rows", rows.stream().filter(shown::matches).toList());
+    return "finance/home";
   }
 
   @GetMapping("/new")

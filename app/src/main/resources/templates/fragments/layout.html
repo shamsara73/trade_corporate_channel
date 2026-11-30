@@ -5,22 +5,56 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="refresh" content="5" th:if="${autoRefresh != null and autoRefresh}">
   <title th:text="${title} + ' – ' + #{app.name}">Trade Corporate Channel</title>
+  <link rel="preload" th:href="@{/fonts/poppins-latin-400-normal.woff2}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
-<header th:fragment="header" class="site-header">
-  <a class="site-name" th:href="@{/}" th:text="#{app.name}">Trade Corporate Channel</a>
-  <nav class="site-nav">
-    <a th:href="@{/finance/new}" th:text="#{nav.newFinance}">New finance</a>
-    <a th:href="@{/transactions}" th:text="#{nav.transactions}">My transactions</a>
-  </nav>
-  <span class="environment" th:if="${!#strings.isEmpty(environmentLabel)}" th:text="${environmentLabel}">Development</span>
-  <form class="sign-out" th:action="@{/logout}" method="post">
+
+<!-- The menu of the signed-in pages; "active" names the current item. -->
+<nav th:fragment="menu(active)" class="menu" th:aria-label="#{nav.label}">
+  <a class="menu-brand" th:href="@{/dashboard}"><span class="logo-mark" aria-hidden="true">TC</span><span th:utext="#{app.nameTwoLines}">Trade Corporate<br>Channel</span></a>
+  <div class="menu-customer" th:if="${customer != null}">
+    <span class="label" th:text="#{nav.actingFor}">Acting for</span>
+    <b th:text="${customer.name}">POC TEST CUSTOMER</b>
+    <span class="number" th:text="${customer.mnemonic} + ' · ' + #{nav.branch} + ' ' + ${customer.behalfOfBranch}">0009990001 · branch 001</span>
+  </div>
+  <div class="menu-group">
+    <h2 th:text="#{nav.overview}">Overview</h2>
+    <a th:href="@{/dashboard}" th:classappend="${active == 'dashboard'} ? 'on'" th:aria-current="${active == 'dashboard'} ? 'page'" th:text="#{nav.dashboard}">Dashboard</a>
+    <span class="soon"><span th:text="#{nav.approvals}">Awaiting my approval</span><small th:text="#{nav.soon}">soon</small></span>
+    <a th:href="@{/transactions}" th:classappend="${active == 'transactions'} ? 'on'" th:aria-current="${active == 'transactions'} ? 'page'" th:text="#{nav.transactions}">All transactions</a>
+  </div>
+  <div class="menu-group">
+    <h2 th:text="#{nav.finance}">Finance</h2>
+    <a th:href="@{/finance}" th:classappend="${active == 'finance'} ? 'on'" th:aria-current="${active == 'finance'} ? 'page'" th:text="#{product.finance.title}">Trade finance</a>
+  </div>
+  <div class="menu-group">
+    <h2 th:text="#{nav.import}">Import</h2>
+    <a th:href="@{/products/import-lc}" th:classappend="${active == 'import-lc'} ? 'on'" th:aria-current="${active == 'import-lc'} ? 'page'" th:text="#{product.import-lc.menu}">Import LC</a>
+    <a th:href="@{/products/guarantees}" th:classappend="${active == 'guarantees'} ? 'on'" th:aria-current="${active == 'guarantees'} ? 'page'" th:text="#{product.guarantees.menu}">Guarantees issued</a>
+    <span class="soon"><span th:text="#{nav.shippingGuarantee}">Shipping guarantee</span><small th:text="#{nav.soon}">soon</small></span>
+  </div>
+  <div class="menu-group">
+    <h2 th:text="#{nav.export}">Export</h2>
+    <a th:href="@{/products/export-lc}" th:classappend="${active == 'export-lc'} ? 'on'" th:aria-current="${active == 'export-lc'} ? 'page'" th:text="#{product.export-lc.menu}">Export LC</a>
+    <a th:href="@{/products/collections}" th:classappend="${active == 'collections'} ? 'on'" th:aria-current="${active == 'collections'} ? 'page'" th:text="#{product.collections.menu}">Collections</a>
+  </div>
+  <div class="menu-group">
+    <h2 th:text="#{nav.more}">More</h2>
+    <span class="soon"><span th:text="#{nav.documents}">Documents from the bank</span><small th:text="#{nav.soon}">soon</small></span>
+    <span class="soon"><span th:text="#{nav.admin}">Users and settings</span><small th:text="#{nav.soon}">soon</small></span>
+  </div>
+</nav>
+
+<!-- Right-hand side of the yellow top bar: environment, user, sign out. -->
+<div th:fragment="account" class="user">
+  <span class="env" th:if="${!#strings.isEmpty(environmentLabel)}" th:text="${environmentLabel}">Development</span>
+  <span class="avatar" aria-hidden="true" th:text="${#strings.substring(#authentication.name, 0, #strings.length(#authentication.name) > 1 ? 2 : 1)}">DE</span>
+  <span th:text="${#authentication.name}">demo</span>
+  <form class="signout" th:action="@{/logout}" method="post">
     <button type="submit" th:text="#{app.signOut}">Sign out</button>
   </form>
-</header>
-<footer th:fragment="footer" class="site-footer">
-  <p th:text="#{app.footer}">Trade finance instructions are processed by the bank's trade operations.</p>
-</footer>
+</div>
+
 </body>
 </html>

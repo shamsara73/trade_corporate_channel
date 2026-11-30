@@ -2,10 +2,15 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head th:replace="~{fragments/layout :: head(#{error.title})}"></head>
 <body>
-<main>
-  <h1 th:text="#{error.title}">Something went wrong</h1>
-  <p th:text="#{error.text}">Please try again. If the problem continues, contact the bank.</p>
-  <p><a th:href="@{/}" th:text="#{error.home}">Back to the start page</a></p>
+<header class="site-header">
+  <div class="wrap"><a class="site-brand" th:href="@{/}"><span class="logo-slot" th:text="#{landing.logo}">[BANK LOGO]</span><span th:text="#{app.name}">Trade Corporate Channel</span></a></div>
+</header>
+<main class="wrap cards3">
+  <section class="card">
+    <h1 th:text="#{error.title}">Something went wrong</h1>
+    <p th:text="#{error.text}">Please try again. If the problem continues, contact the bank.</p>
+    <a class="btn" th:href="@{/}" th:text="#{error.home}">Back to the start page</a>
+  </section>
 </main>
 </body>
 </html>

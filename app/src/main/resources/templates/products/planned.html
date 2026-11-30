@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head(#{'product.' + ${code} + '.title'})}"></head>
+<body>
+<div class="app">
+  <nav th:replace="~{fragments/layout :: menu(${code})}"></nav>
+  <div class="app-main">
+    <header class="topbar">
+      <nav class="crumbs" th:aria-label="#{nav.crumbs}"><a th:href="@{/dashboard}" th:text="#{dashboard.title}">Dashboard</a><span aria-hidden="true">/</span><b th:text="#{'product.' + ${code} + '.title'}">Import letters of credit</b></nav>
+      <div th:replace="~{fragments/layout :: account}"></div>
+    </header>
+    <main class="content">
+      <div class="notice warn" role="status"><span><b th:text="#{product.planned}">Planned.</b> <span th:text="#{product.planned.text}">Not available in the channel yet.</span></span></div>
+      <div class="page-head">
+        <div>
+          <h1 th:text="#{'product.' + ${code} + '.title'}">Import letters of credit</h1>
+          <p class="lead" th:text="#{'product.' + ${code} + '.lead'}">Ask the bank to issue an LC to your supplier.</p>
+        </div>
+      </div>
+      <div class="split">
+        <section class="card main card-pad">
+          <h2 th:text="#{product.willOffer}">What you will be able to do</h2>
+          <p th:text="#{'product.' + ${code} + '.offer'}">Apply, amend, respond to documents.</p>
+        </section>
+        <aside class="side">
+          <section class="card dark card-pad">
+            <h2 th:text="#{product.meanwhile}">Meanwhile</h2>
+            <p class="small" th:text="#{product.meanwhile.text}">Contact your relationship manager or the trade service desk.</p>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>
