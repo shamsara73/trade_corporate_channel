@@ -17,6 +17,14 @@ import java.util.Optional;
  */
 record EventCard(EventView view, String statusKey, String tone, List<Step> steps) {
 
+  /**
+   * A completed event folds into one summary line: the page reads like a statement, history on
+   * request. Events still with the bank, refused or failed stay open with their steps.
+   */
+  public boolean folded() {
+    return view.event().status() == EventStatus.COMPLETED;
+  }
+
   /** A progress step: a message key, when it happened, and its look (done, now, fail or todo). */
   record Step(String key, Optional<Instant> at, String cls) {}
 

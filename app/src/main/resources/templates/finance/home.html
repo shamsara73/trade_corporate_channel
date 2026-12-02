@@ -6,6 +6,7 @@
   <nav th:replace="~{fragments/layout :: menu('finance')}"></nav>
   <div class="app-main">
     <header class="topbar">
+      <a class="menu-jump" href="#menu" th:text="#{nav.menu}">Menu</a>
       <nav class="crumbs" th:aria-label="#{nav.crumbs}"><a th:href="@{/dashboard}" th:text="#{dashboard.title}">Dashboard</a><span aria-hidden="true">/</span><span th:text="#{nav.finance}">Finance</span><span aria-hidden="true">/</span><b th:text="#{product.finance.title}">Trade finance</b></nav>
       <div th:replace="~{fragments/layout :: account}"></div>
     </header>

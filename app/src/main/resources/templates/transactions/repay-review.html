@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head(#{repay.review.title})}"></head>
+<body>
+<div class="app" th:with="t=${view.txn()}, r=${request}">
+  <nav th:replace="~{fragments/layout :: menu('finance')}"></nav>
+  <div class="app-main">
+    <header class="topbar">
+      <a class="menu-jump" href="#menu" th:text="#{nav.menu}">Menu</a>
+      <nav class="crumbs" th:aria-label="#{nav.crumbs}"><a th:href="@{/dashboard}" th:text="#{dashboard.title}">Dashboard</a><span aria-hidden="true">/</span><a th:href="@{/finance}" th:text="#{product.finance.title}">Trade finance</a><span aria-hidden="true">/</span><a class="mono" th:href="@{/transactions/{id}(id=${t.id()})}" th:text="${t.eBankMasterRef()}">TF…</a><span aria-hidden="true">/</span><b th:text="#{repay.review.title}">Check your repayment</b></nav>
+      <div th:replace="~{fragments/layout :: account}"></div>
+    </header>
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <h1 th:text="#{repay.review.title}">Check your repayment</h1>
+          <p class="lead" th:text="#{repay.review.lead}">Once sent, a repayment cannot be taken back. Check it, then send it to the bank.</p>
+        </div>
+      </div>
+      <section class="card card-pad review">
+        <dl class="pairs">
+          <div><dt th:text="#{txn.masterRef}">Transaction</dt><dd class="mono" th:text="${t.eBankMasterRef()}">TF…</dd></div>
+          <div><dt th:text="#{repay.reference}">Repayment reference</dt><dd th:text="${r.repaymentReference()}">RPY-1</dd></div>
+          <div><dt th:text="#{repay.action}">Repayment type</dt><dd th:text="#{'repay.action.' + ${r.action().name()}}">Final repayment</dd></div>
+          <div><dt th:text="#{txn.valueDate}">Paid on (value date)</dt><dd th:text="${@fmt.date(r.valueDate())}">30 Nov 2026</dd></div>
+          <div><dt th:text="#{repay.payer}">Paid by</dt><dd th:text="#{'repay.payer.' + ${r.payer().name()}}">Debit party</dd></div>
+          <div><dt th:text="#{repay.principal}">Principal</dt><dd class="mono" th:text="${@fmt.amount(r.principal().currencyCode(), r.principal().amount())}">USD 50.00</dd></div>
+          <div><dt th:text="#{repay.interest}">Interest</dt><dd class="mono" th:text="${@fmt.amount(r.principal().currencyCode(), r.interest())}">USD 0.00</dd></div>
+          <div class="total"><dt th:text="#{repay.total}">Total</dt><dd class="mono" th:text="${@fmt.amount(r.principal().currencyCode(), r.total())}">USD 50.00</dd></div>
+          <div><dt th:text="#{repay.review.outstandingAfter}">Outstanding afterwards</dt><dd class="mono" th:text="${@fmt.amount(t.currencyCode(), t.outstanding().get().subtract(r.principal().amount()))}">USD 52.00</dd></div>
+        </dl>
+        <form class="actions" th:action="@{/transactions/{id}/repay(id=${t.id()})}" method="post" th:object="${form}">
+          <input type="hidden" th:field="*{repaymentReference}">
+          <input type="hidden" th:field="*{action}">
+          <input type="hidden" th:field="*{valueDate}">
+          <input type="hidden" th:field="*{payer}">
+          <input type="hidden" th:field="*{principal}">
+          <input type="hidden" th:field="*{interest}">
+          <button type="submit" class="btn" name="confirmed" value="true" th:text="#{repay.send}">Send the repayment to the bank</button>
+          <button type="submit" class="btn secondary" name="edit" value="true" th:text="#{repay.review.change}">Change</button>
+        </form>
+      </section>
+    </main>
+  </div>
+</div>
+</body>
+</html>

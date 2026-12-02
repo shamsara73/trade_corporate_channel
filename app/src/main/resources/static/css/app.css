@@ -32,6 +32,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; font-family: var(--sans); color: var(--ink); background: var(--ground); font-size: 15px; line-height: 1.5; }
 a { color: var(--ink); }
 a:hover { color: #000; }
@@ -42,6 +43,9 @@ p { margin: 0; }
 .small { font-size: 13px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 :focus-visible { outline: 3px solid var(--bank); outline-offset: 2px; }
+::selection { background: var(--yellow); color: var(--ink); }
+a { text-underline-offset: 0.18em; }
+.mono, .num, .money, table.data td { font-variant-numeric: tabular-nums; }
 
 /* ---------- Buttons and links ---------- */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border: 0; border-radius: var(--radius); background: var(--button); color: var(--white); font: 600 15px var(--sans); text-decoration: none; cursor: pointer; }
@@ -99,7 +103,6 @@ p { margin: 0; }
 .page-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
 .page-head h1 { font-size: 30px; font-weight: 700; }
 .page-head .lead { margin-top: 6px; color: #4A4A4A; max-width: 680px; }
-.eyebrow { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
 /* ---------- Cards, figures, tables ---------- */
@@ -150,6 +153,31 @@ dl.pairs dd { margin: 0; text-align: right; }
 .tabs a.on { color: var(--ink); border-bottom-color: var(--ink); }
 .tabs .count { padding: 1px 8px; border-radius: 999px; background: var(--grey-bg); color: var(--ink); font-size: 12px; }
 
+/* ---------- Transaction page: title, state line, folded history ---------- */
+.title-block { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.ref-title { font: 600 clamp(22px, 3vw, 30px)/1.2 var(--mono); overflow-wrap: anywhere; }
+.state { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 17px; font-weight: 500; }
+.state.waiting { color: var(--bank); }
+.state svg { stroke: var(--bank); flex: none; }
+.tile-outstanding .btn { align-self: flex-start; margin-top: 6px; }
+.tile-outstanding .btn.disabled + p { margin-top: -2px; }
+details > summary { list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before { content: ""; flex: none; width: 8px; height: 8px; margin-right: 10px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform 0.15s ease-out; }
+details[open] > summary::before { transform: rotate(45deg); }
+.event-done > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 16px 22px; min-height: 64px; }
+.event-done > summary:hover { background: #FAFAFA; }
+.event-done .summary-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-right: auto; }
+.event-done .summary-main b { font-size: 16px; }
+.event-done .event-body { padding: 0 22px 20px 72px; display: flex; flex-direction: column; gap: 14px; }
+details.refs > summary { font-weight: 600; font-size: 14px; }
+details.refs p { margin: 4px 0 4px 18px; line-height: 1.7; color: #4A4A4A; }
+.comment.bad { display: flex; flex-direction: column; gap: 6px; }
+.review { max-width: 640px; }
+.review .total { border-top: 1px solid var(--line); padding-top: 10px; font-weight: 700; }
+.menu-jump { display: none; }
+
 /* ---------- Events on the transaction page ---------- */
 .events { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 16px; }
 .event { padding: 22px 24px; display: flex; flex-direction: column; gap: 16px; }
@@ -159,7 +187,7 @@ dl.pairs dd { margin: 0; text-align: right; }
 .event-title b { display: block; font-size: 17px; }
 .steps { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px 22px; }
 .step { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #6B6B6B; }
-.step .dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #BDBDBD; background: var(--white); display: flex; align-items: center; justify-content: center; }
+.step .dot { color: var(--white); width: 22px; height: 22px; border-radius: 50%; border: 2px solid #BDBDBD; background: var(--white); display: flex; align-items: center; justify-content: center; }
 .step .dot svg { visibility: hidden; }
 .step.done { color: var(--ink); }
 .step.done .dot { background: var(--ink); border-color: var(--ink); }
@@ -173,7 +201,6 @@ dl.pairs dd { margin: 0; text-align: right; }
 .comment.bad { background: var(--bad-bg); }
 .event-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid #EEE; padding-top: 4px; }
 details summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; font-weight: 600; font-size: 14px; }
-details .refs { margin: 4px 0 8px; font: 13px/1.7 var(--mono); color: #4A4A4A; }
 
 /* ---------- Forms ---------- */
 .form { display: flex; flex-direction: column; gap: 18px; max-width: 720px; }
@@ -250,6 +277,15 @@ input.amount { font-family: var(--mono); }
 .footer-cols b { text-transform: uppercase; margin-bottom: 4px; }
 .footer-cols a { color: #4A4A4A; text-decoration: none; }
 .footer-cols a:hover { text-decoration: underline; }
+
+/* Narrow screens: content first. The menu follows it; the top bar's "Menu" link jumps there. */
+@media (max-width: 900px) {
+  .app { flex-direction: column; }
+  .menu { order: 2; flex: none; max-width: none; }
+  .app-main { flex: none; }
+  .menu-jump { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--ink); border-radius: 8px; font-weight: 600; font-size: 14px; text-decoration: none; }
+  .event-done .event-body { padding-left: 22px; }
+}
 
 @media (max-width: 720px) {
   .content, .topbar { padding-left: 16px; padding-right: 16px; }

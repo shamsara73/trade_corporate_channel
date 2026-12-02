@@ -83,6 +83,24 @@ public final class FsaService {
    * Starts a REPAY event on a live finance. Throws {@link RepaymentRefusedException} if a repayment
    * may not start now (FSA-1, FSA-2) or the request breaks a rule (FSA-3, FSA-4).
    */
+  /**
+   * The checks of {@link #repay} without saving anything, for the review step before the customer
+   * confirms. Throws {@link RepaymentRefusedException} as {@code repay} would.
+   */
+  public void checkRepay(Customer customer, UUID txnId, RepaymentRequest request) {
+    TradeTxn txn =
+        txns.find(customer.mnemonic(), txnId)
+            .orElseThrow(() -> new IllegalArgumentException("no such transaction"));
+    Optional<String> notNow = FsaRules.whyNoRepay(txn, txns.events(txnId));
+    if (notNow.isPresent()) {
+      throw new RepaymentRefusedException(notNow, Map.of());
+    }
+    Map<String, String> errors = FsaRules.checkRepayment(txn, request);
+    if (!errors.isEmpty()) {
+      throw new RepaymentRefusedException(Optional.empty(), errors);
+    }
+  }
+
   public TradeEvent repay(Customer customer, UUID txnId, RepaymentRequest request, String user) {
     return withFreshReferences(() -> tryRepay(customer, txnId, request, user));
   }
