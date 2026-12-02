@@ -220,6 +220,12 @@ class FsaFlowTest {
     mvc.perform(repayPost(id, "FINAL", "50.00"))
         .andExpect(status().isOk())
         .andExpect(content().string(containsString("A final repayment must repay everything outstanding.")));
+    // A repayment is reviewed before it is sent: without confirmation nothing is saved.
+    mvc.perform(repayPost(id, "FINAL", "102.00", false))
+        .andExpect(status().isOk())
+        .andExpect(content().string(containsString("Check your repayment")))
+        .andExpect(content().string(containsString("cannot be taken back")));
+    assertThat(service.view(CUSTOMER, id).orElseThrow().events()).hasSize(1);
     mvc.perform(repayPost(id, "FINAL", "102.00")).andExpect(redirectedUrl("/transactions/" + id));
 
     // Only one event with TI at a time (FSA-2).
@@ -379,6 +385,11 @@ class FsaFlowTest {
 
   static org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder repayPost(
       UUID id, String action, String principal) {
+    return repayPost(id, action, principal, true);
+  }
+
+  static org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder repayPost(
+      UUID id, String action, String principal, boolean confirmed) {
     return post("/transactions/{id}/repay", id)
         .with(user("demo"))
         .with(csrf())
@@ -387,6 +398,7 @@ class FsaFlowTest {
         .param("valueDate", "2026-11-20")
         .param("payer", "DEBIT_PARTY")
         .param("principal", principal)
-        .param("interest", "");
+        .param("interest", "")
+        .param("confirmed", Boolean.toString(confirmed));
   }
 }

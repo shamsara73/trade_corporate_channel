@@ -6,6 +6,7 @@
   <nav th:replace="~{fragments/layout :: menu('finance')}"></nav>
   <div class="app-main">
     <header class="topbar">
+      <a class="menu-jump" href="#menu" th:text="#{nav.menu}">Menu</a>
       <nav class="crumbs" th:aria-label="#{nav.crumbs}"><a th:href="@{/dashboard}" th:text="#{dashboard.title}">Dashboard</a><span aria-hidden="true">/</span><a th:href="@{/finance}" th:text="#{product.finance.title}">Trade finance</a><span aria-hidden="true">/</span><a class="mono" th:href="@{/transactions/{id}(id=${t.id()})}" th:text="${t.eBankMasterRef()}">TF…</a><span aria-hidden="true">/</span><b th:text="#{repay.title}">Repay</b></nav>
       <div th:replace="~{fragments/layout :: account}"></div>
     </header>

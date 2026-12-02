@@ -20,6 +20,9 @@ import org.springframework.test.web.servlet.MockMvc;
 class PagesTest {
   @Autowired MockMvc mvc;
 
+  /** A script element without src: the CSP would block it. Scripts loaded from 'self' are fine. */
+  static final String INLINE_SCRIPT = "<script(?![^>]*\\bsrc=)";
+
   static final List<String> SIGNED_IN_PAGES =
       List.of("/dashboard", "/finance", "/finance?status=LIVE", "/finance/new", "/transactions",
           "/products/import-lc", "/products/guarantees", "/products/export-lc", "/products/collections");
@@ -35,10 +38,10 @@ class PagesTest {
               .getContentAsString();
       assertThat(html).as(page).contains("class=\"menu\"").contains("POC TEST CUSTOMER");
       // The CSP has no 'unsafe-inline': an inline style or script would be blocked by the browser.
-      assertThat(html).as(page).doesNotContain(" style=\"").doesNotContain("<script");
+      assertThat(html).as(page).doesNotContain(" style=\"").doesNotContainPattern(INLINE_SCRIPT);
     }
     String landing = mvc.perform(get("/")).andReturn().getResponse().getContentAsString();
-    assertThat(landing).doesNotContain(" style=\"").doesNotContain("<script");
+    assertThat(landing).doesNotContain(" style=\"").doesNotContainPattern(INLINE_SCRIPT);
   }
 
   @Test

@@ -11,7 +11,7 @@
 <body>
 
 <!-- The menu of the signed-in pages; "active" names the current item. -->
-<nav th:fragment="menu(active)" class="menu" th:aria-label="#{nav.label}">
+<nav th:fragment="menu(active)" id="menu" class="menu" th:aria-label="#{nav.label}">
   <a class="menu-brand" th:href="@{/dashboard}"><span class="logo-mark" aria-hidden="true">TC</span><span th:utext="#{app.nameTwoLines}">Trade Corporate<br>Channel</span></a>
   <div class="menu-customer" th:if="${customer != null}">
     <span class="label" th:text="#{nav.actingFor}">Acting for</span>
