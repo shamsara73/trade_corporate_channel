@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "app/src/main/resources/templates/transactions/detail.html"
+        ],
+        "createdAt": "2026-12-02T04:00:33.865Z",
+        "reason": "Claude: false positive, static scan cannot load the th:href stylesheet; rendered scans at 1440 and 390 px (critique Assessment B) do not report it (h1 30px vs body 15px)"
+      }
+    ]
+  }
+}
